@@ -218,16 +218,23 @@
       }
       await Promise.all(engineeringCachePromises);
 
-      service = await server.getPrimaryService(WiFiserviceUUID);
-      await Promise.all([
-        this._cacheCharacteristic(service, WiFienableWifiUUID),
-        this._cacheCharacteristic(service, WiFissidUUID),
-        this._cacheCharacteristic(service, WiFipasswordUUID),
-        this._cacheCharacteristic(service, WiFistatusUUID),
-        this._cacheCharacteristic(service, WiFicommandUUID),
-        this._cacheCharacteristic(service, WiFiSSIDSingleUUID),
-        this._cacheCharacteristic(service, WiFiSSIDListCounterUUID),
-      ]);
+      // WiFiserviceUUID is not present on EU-configuration firmware builds
+      // (no Wi-Fi / IP networking, per RED Art. 3(3)(d)/(e)/(f) scope
+      // assessment). Treat it as optional so connect() still succeeds.
+      try {
+        service = await server.getPrimaryService(WiFiserviceUUID);
+        await Promise.all([
+          this._cacheCharacteristic(service, WiFienableWifiUUID),
+          this._cacheCharacteristic(service, WiFissidUUID),
+          this._cacheCharacteristic(service, WiFipasswordUUID),
+          this._cacheCharacteristic(service, WiFistatusUUID),
+          this._cacheCharacteristic(service, WiFicommandUUID),
+          this._cacheCharacteristic(service, WiFiSSIDSingleUUID),
+          this._cacheCharacteristic(service, WiFiSSIDListCounterUUID),
+        ]);
+      } catch (err) {
+        console.log('WiFi service not present on this device (EU build) - skipping.', err);
+      }
 
       service = await server.getPrimaryService(TIME_SERVICE_UUID);
       await this._cacheCharacteristic(service, CURRENT_TIME_UUID);
