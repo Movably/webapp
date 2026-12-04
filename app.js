@@ -66,6 +66,20 @@ let velSlider, accelSlider, deccelSlider, trajVelSlider;
 
 console.log("engineering enabled =", engineering_enabled)
 
+function updateWiFiTabVisibility(version) {
+  const isEuVersion = version.includes("EU");
+  const wifiTabButton = document.querySelector('#wifiTabButton');
+  if (wifiTabButton) {
+    wifiTabButton.style.display = isEuVersion ? 'none' : '';
+  }
+  if (isEuVersion) {
+    const wifiTabContent = document.getElementById('WiFi setup');
+    if (wifiTabContent) {
+      wifiTabContent.style.display = 'none';
+    }
+  }
+}
+
 function onDisconnect(event){
   console.log("Disconnected");
   // document.querySelector('#state').classList.remove('connecting');
@@ -91,7 +105,10 @@ function onDisconnect(event){
     FlamingoBle.getChairEvent()
     FlamingoBle.getSwVersion().then(
       FlamingoBle.getFwVersion().then(
-        _ => document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion()
+        _ => {
+          document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion();
+          updateWiFiTabVisibility(FlamingoBle.data.getVersion());
+        }
       )
     )
 
@@ -159,7 +176,10 @@ function connectDevice(){
     FlamingoBle.getChairEvent()
     FlamingoBle.getSwVersion().then(
       FlamingoBle.getFwVersion().then(
-        _ => document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion()
+        _ => {
+          document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion();
+          updateWiFiTabVisibility(FlamingoBle.data.getVersion());
+        }
       )
     )
     FlamingoBle.getLeftMotorSoundStrength().then(leftMotorSoundSlider.handleRead);
