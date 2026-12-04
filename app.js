@@ -66,6 +66,20 @@ let velSlider, accelSlider, deccelSlider, trajVelSlider;
 
 console.log("engineering enabled =", engineering_enabled)
 
+function updateWiFiTabVisibility(version) {
+  const isEuVersion = version.includes("EU");
+  const wifiTabButton = document.querySelector('#wifiTabButton');
+  if (wifiTabButton) {
+    wifiTabButton.style.display = isEuVersion ? 'none' : '';
+  }
+  if (isEuVersion) {
+    const wifiTabContent = document.getElementById('WiFi setup');
+    if (wifiTabContent) {
+      wifiTabContent.style.display = 'none';
+    }
+  }
+}
+
 function onDisconnect(event){
   console.log("Disconnected");
   // document.querySelector('#state').classList.remove('connecting');
@@ -91,7 +105,10 @@ function onDisconnect(event){
     FlamingoBle.getChairEvent()
     FlamingoBle.getSwVersion().then(
       FlamingoBle.getFwVersion().then(
-        _ => document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion()
+        _ => {
+          document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion();
+          updateWiFiTabVisibility(FlamingoBle.data.getVersion());
+        }
       )
     )
 
@@ -159,10 +176,14 @@ function connectDevice(){
     FlamingoBle.getChairEvent()
     FlamingoBle.getSwVersion().then(
       FlamingoBle.getFwVersion().then(
-        _ => document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion()
+        _ => {
+          document.querySelector('#currentVersionTitle').textContent = "Current version: " + FlamingoBle.data.getVersion();
+          updateWiFiTabVisibility(FlamingoBle.data.getVersion());
+        }
       )
     )
     FlamingoBle.getLeftMotorSoundStrength().then(leftMotorSoundSlider.handleRead);
+    FlamingoBle.getModeChangeTimeoutSec().then(handleModeChangeTimeoutRead);
     
     FlamingoBle.getAutoModeSelector().then(handleAutoModeSelectorRead)
 
@@ -428,6 +449,29 @@ function handleAutoModeSelectorRead(modeId){
 document.querySelector('#AutoMode0').addEventListener('click', selectAutoMode);
 document.querySelector('#AutoMode1').addEventListener('click', selectAutoMode);
 document.querySelector('#AutoMode2').addEventListener('click', selectAutoMode);
+
+function handleModeChangeTimeoutRead(valueSec) {
+  console.log("Mode change timeout:", valueSec, "sec");
+  let closestId;
+  if (valueSec < 1200) {
+    closestId = 'timeout10min';
+  } else if (valueSec < 2700) {
+    closestId = 'timeout30min';
+  } else {
+    closestId = 'timeout60min';
+  }
+  document.getElementById(closestId).checked = true;
+}
+
+function selectModeChangeTimeout() {
+  const valueSec = parseInt(document.querySelector('[name="timeoutSwitch"]:checked').value);
+  console.log("Setting mode change timeout:", valueSec, "sec");
+  FlamingoBle.setModeChangeTimeoutSec(valueSec);
+}
+
+document.querySelector('#timeout10min').addEventListener('click', selectModeChangeTimeout);
+document.querySelector('#timeout30min').addEventListener('click', selectModeChangeTimeout);
+document.querySelector('#timeout60min').addEventListener('click', selectModeChangeTimeout);
 
 // Handle Reduced SPI communication checkbox
 function handleReducedSPIRead(enabled) {

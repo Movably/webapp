@@ -216,7 +216,7 @@
               <div class="w3-bar w3-text-white">
                 <button class="w3-bar-item w3-button tablink w3-amber" onclick="openCity(event,'Hide Tabs')">Hide Tabs</button>
                 <button class="w3-bar-item w3-button tablink" onclick="openCity(event,'Diagnostics Tab')">Diagnostics Tab</button>
-                <button class="w3-bar-item w3-button tablink" onclick="openCity(event,'WiFi setup')">WiFi setup</button>
+                <button id="wifiTabButton" class="w3-bar-item w3-button tablink" onclick="openCity(event,'WiFi setup')">WiFi setup</button>
                 <button class="w3-bar-item w3-button tablink" onclick="openCity(event,'MOS_request')">MOS</button>
               </div>
 
@@ -328,6 +328,31 @@
                           <div id="leftSoundSliderValue" class="sliderValue">?</div>
                           <!-- <div id="leftSoundSliderTitle" class="sliderTitle"></div> -->
 
+
+                        </div>
+
+                        <div class="card">
+                          <div class="card-info">
+                              <small>Mode Change Timeout</small>
+                          </div>
+
+                          <hr>
+
+                          <div class="mdl-radio__label" style="text-align: left;">Time before auto mode switch (minutes):</div>
+                          <div style="text-align: left;">
+                            <label for="timeout10min">
+                              <input type="radio" id="timeout10min" value="600" name="timeoutSwitch" checked/>
+                              <span class="mdl-radio__label">10 min</span>
+                            </label>
+                            <label for="timeout30min">
+                              <input type="radio" id="timeout30min" value="1800" name="timeoutSwitch"/>
+                              <span class="mdl-radio__label">30 min</span>
+                            </label>
+                            <label for="timeout60min">
+                              <input type="radio" id="timeout60min" value="3600" name="timeoutSwitch"/>
+                              <span class="mdl-radio__label">60 min</span>
+                            </label>
+                          </div>
 
                         </div>
 
